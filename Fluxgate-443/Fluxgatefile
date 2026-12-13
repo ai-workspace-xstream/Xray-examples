@@ -14,7 +14,7 @@
 
     }
 }
-xhttp.example.com {
+proxy.example.com {
     tls /opt/fluxgate443/fg443/fullchain.pem /opt/fluxgate443/fg443/privkey.pem
     @encrypted path /encrypted /encrypted/*
     handle @encrypted {

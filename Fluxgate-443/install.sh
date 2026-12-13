@@ -12,7 +12,7 @@ while (($#)); do
   shift 2
 done
 [[ $EUID == 0 && $operation == standalone && $node =~ ^([a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$ && $node != www.cloudflare.com ]] || {
-  echo 'Run as root with --operation standalone --node xhttp.example.com' >&2
+  echo 'Run as root with --operation standalone --node proxy.example.com' >&2
   return 2
 }
 base=/opt/fluxgate443

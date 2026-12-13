@@ -13,7 +13,7 @@
     {
       "protocol": "vless",
       "settings": {
-        "address": "xhttp.example.com",
+        "address": "proxy.example.com",
         "port": 443,
         "id": "<UUID>",
         "flow": "xtls-rprx-vision",
@@ -23,13 +23,13 @@
         "network": "xhttp",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "xhttp.example.com",
+          "serverName": "proxy.example.com",
           "alpn": [
             "h2"
           ]
         },
         "xhttpSettings": {
-          "host": "xhttp.example.com",
+          "host": "proxy.example.com",
           "path": "/encrypted",
           "mode": "auto"
         }
