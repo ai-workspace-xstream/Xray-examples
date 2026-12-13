@@ -1,0 +1,40 @@
+{
+    http_port 80
+    https_port 443
+    l4_split {
+        listen :443
+        https_handoff loopback
+        https_loopback 127.0.0.1:8444
+        default https
+        non_tls close
+        sni_passthrough reality {
+            server_names www.cloudflare.com
+            local 127.0.0.1:8443
+        }
+
+    }
+}
+proxy.example.com {
+    tls /opt/fluxgate443/fg443/fullchain.pem /opt/fluxgate443/fg443/privkey.pem
+    @encrypted path /encrypted /encrypted/*
+    handle @encrypted {
+        reverse_proxy 127.0.0.1:8445 {
+            flush_interval -1
+            transport http {
+                versions h2c 2
+            }
+        }
+    }
+    @xhttp path /split /split/*
+    @root path /split
+    rewrite @root /split/
+    handle @xhttp {
+        reverse_proxy 127.0.0.1:8446 {
+            flush_interval -1
+            transport http {
+                versions h2c 2
+            }
+        }
+    }
+    respond "OK"
+}

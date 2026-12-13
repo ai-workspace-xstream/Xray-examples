@@ -1,0 +1,39 @@
+{
+  "inbounds": [
+    {
+      "listen": "127.0.0.1",
+      "port": 1080,
+      "protocol": "socks",
+      "settings": {
+        "udp": true
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "vless",
+      "settings": {
+        "address": "proxy.example.com",
+        "port": 443,
+        "id": "<UUID>",
+        "flow": "xtls-rprx-vision",
+        "encryption": "<ENCRYPTION>"
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "proxy.example.com",
+          "alpn": [
+            "h2"
+          ]
+        },
+        "xhttpSettings": {
+          "host": "proxy.example.com",
+          "path": "/encrypted",
+          "mode": "auto"
+        }
+      }
+    }
+  ]
+}
