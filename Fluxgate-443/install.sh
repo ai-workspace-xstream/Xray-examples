@@ -17,12 +17,23 @@ done
 }
 base=/opt/fluxgate443
 print_clients() {
-  local link index=0
+  local link index=0 png_tmp
   local labels=("通用" "低延迟" "加密")
   while IFS= read -r link; do
     printf '\n%s\n' "${labels[$index]}"
     printf '%s' "$link" | qrencode -t ANSIUTF8 -l L -m 2
     printf '%s\n' "$link"
+    if [[ $index == 2 ]]; then
+      png_tmp=$(mktemp "$base/.encrypted-xhttp.XXXXXX")
+      if printf '%s' "$link" | qrencode -t PNG -s 10 -m 4 -l L -o "$png_tmp" &&
+         mv -f -- "$png_tmp" "$base/encrypted-xhttp.png"; then
+        printf 'Encrypted QR PNG: %s\n' "$base/encrypted-xhttp.png"
+      else
+        rm -- "$png_tmp"
+        echo 'Could not save encrypted QR PNG' >&2
+        return 1
+      fi
+    fi
     index=$((index + 1))
   done < "$base/clients.txt"
 }
