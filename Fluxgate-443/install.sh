@@ -25,7 +25,7 @@ print_clients() {
     printf '%s\n' "$link"
     if [[ $index == 2 ]]; then
       png_tmp=$(mktemp "$base/.encrypted-xhttp.XXXXXX")
-      if printf '%s' "$link" | qrencode -t PNG -s 10 -m 4 -l L -o "$png_tmp" &&
+      if printf '%s' "$link" | qrencode -t PNG -s 6 -m 4 -l L -o "$png_tmp" &&
          mv -f -- "$png_tmp" "$base/encrypted-xhttp.png"; then
         printf 'Encrypted QR PNG: %s\n' "$base/encrypted-xhttp.png"
       else
