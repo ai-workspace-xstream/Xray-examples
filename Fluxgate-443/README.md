@@ -31,7 +31,7 @@ curl -fsSL https://raw.githubusercontent.com/ai-workspace-xstream/Xray-examples/
 cat /opt/fluxgate443/clients.txt
 ```
 
-安装完成后终端会显示三张二维码和对应链接。按行复制或扫描到支持对应协议的客户端。终端需要足够宽，避免加密线路的长二维码换行。二维码和链接均为私人凭据。三条链接共用一个 UUID，请作为私人凭据保管。建议使用与服务器同版本的官方 Xray-core 内核。旧客户端先试通用线路。
+安装完成后终端会显示三条链接及二维码输出。按行复制或扫描到支持对应协议的客户端。终端需要足够宽，避免加密线路的长二维码换行。二维码和链接均为私人凭据。三条链接共用一个 UUID，请作为私人凭据保管。建议使用与服务器同版本的官方 Xray-core 内核。旧客户端先试通用线路。
 
 | 名称 | 协议 | Fluxgate 收到 ClientHello 后的去向 |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ while IFS= read -r link; do
 done < /opt/fluxgate443/clients.txt
 ```
 
-安装命令同时生成 `/opt/fluxgate443/encrypted-xhttp.png`。PNG 使用每模块 6 像素和 4 模块留白，本示例的加密链接通常生成 918 × 918 像素的图片，实际尺寸随链接长度变化。终端仍会输出三张二维码，窗口过窄时可以打开 PNG 扫描加密线路。
+安装命令同时生成 `/opt/fluxgate443/encrypted-xhttp.png`。PNG 使用每模块 5 像素和 4 模块留白，本示例的加密链接通常生成 765 × 765 像素的图片，实际尺寸随链接长度变化。终端仍以字符显示通用和低延迟二维码。加密码通过 iTerm2 内联图片显示，宽度为 420 像素。若 SSH 会话没有传递 `TERM_PROGRAM`，请在原安装命令的 `bash` 前加上 `FLUXGATE_QR_INLINE=iTerm.app`。其他终端可以打开保存的 PNG 扫描。
 
 上述命令使用 Bash。链接和二维码包含访问凭据，请勿公开。安装不完整或域名不匹配时脚本会停止并保留现有文件，需先排查后再继续。
 

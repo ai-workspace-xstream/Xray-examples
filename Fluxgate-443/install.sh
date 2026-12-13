@@ -21,13 +21,20 @@ print_clients() {
   local labels=("通用" "低延迟" "加密")
   while IFS= read -r link; do
     printf '\n%s\n' "${labels[$index]}"
-    printf '%s' "$link" | qrencode -t ANSIUTF8 -l L -m 2
+    if [[ $index != 2 ]]; then
+      printf '%s' "$link" | qrencode -t ANSIUTF8 -l L -m 2
+    fi
     printf '%s\n' "$link"
     if [[ $index == 2 ]]; then
       png_tmp=$(mktemp "$base/.encrypted-xhttp.XXXXXX")
-      if printf '%s' "$link" | qrencode -t PNG -s 6 -m 4 -l L -o "$png_tmp" &&
+      if printf '%s' "$link" | qrencode -t PNG -s 5 -m 4 -l L -o "$png_tmp" &&
          mv -f -- "$png_tmp" "$base/encrypted-xhttp.png"; then
         printf 'Encrypted QR PNG: %s\n' "$base/encrypted-xhttp.png"
+        if [[ -t 1 && ${FLUXGATE_QR_INLINE:-${TERM_PROGRAM:-}} == iTerm.app ]]; then
+          printf '\033]1337;File=inline=1;width=420px;preserveAspectRatio=1:'
+          base64 -w 0 "$base/encrypted-xhttp.png"
+          printf '\a\n'
+        fi
       else
         rm -- "$png_tmp"
         echo 'Could not save encrypted QR PNG' >&2
