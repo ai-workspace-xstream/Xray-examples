@@ -29,7 +29,7 @@ case $(dpkg --print-architecture) in
 esac
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y curl ca-certificates python3 unzip certbot iproute2
+apt-get install -y curl ca-certificates python3 unzip certbot iproute2 qrencode
 if [[ -n $(ss -lntH '( sport = :80 or sport = :443 or sport = :8443 or sport = :8444 or sport = :8445 or sport = :8446 )') ]]; then
  echo 'Required TCP ports busy'; return 1
 fi
@@ -182,6 +182,15 @@ sleep 3
 systemctl is-active --quiet xr443
 systemctl is-active --quiet fg443
 curl --noproxy '*' --resolve "$node:443:127.0.0.1" --max-time 8 -fsS "https://$node/"
-echo "Read the three private links with: cat $base/clients.txt"
+echo "Private client links and QR codes:"
+labels=("通用" "低延迟" "加密")
+index=0
+while IFS= read -r link; do
+  printf '\n%s\n' "${labels[$index]}"
+  printf '%s' "$link" | qrencode -t ANSIUTF8 -l L -m 2
+  printf '%s\n' "$link"
+  index=$((index + 1))
+done < "$base/clients.txt"
+echo "Read these links again with: cat $base/clients.txt"
 }
 install_node "$@" </dev/null

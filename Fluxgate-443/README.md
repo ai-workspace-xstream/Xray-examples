@@ -20,7 +20,7 @@
 将示例域名替换为自己的主域名，以 root 执行。安装器通过 Certbot 自动同意 Let's Encrypt 服务条款，以无邮箱方式申请覆盖两个域名的证书。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ai-workspace-xstream/Xray-examples/example/fluxgate-443/Fluxgate-443/install.sh | \
+curl -fsSL https://raw.githubusercontent.com/ai-workspace-xstream/Xray-examples/main/Fluxgate-443/install.sh | \
   bash -s -- --operation standalone --node xhttp.example.com
 ```
 
@@ -32,7 +32,7 @@ curl -fsSL https://raw.githubusercontent.com/ai-workspace-xstream/Xray-examples/
 cat /opt/fluxgate443/clients.txt
 ```
 
-按行复制到支持对应协议的客户端。三条链接共用一个 UUID，请作为私人凭据保管。建议使用与服务器同版本的官方 Xray-core 内核。旧客户端先试通用线路。
+安装完成后终端会显示三张二维码和对应链接。按行复制或扫描到支持对应协议的客户端。终端需要足够宽，避免加密线路的长二维码换行。二维码和链接均为私人凭据。三条链接共用一个 UUID，请作为私人凭据保管。建议使用与服务器同版本的官方 Xray-core 内核。旧客户端先试通用线路。
 
 | 名称 | 协议 | Fluxgate 收到 ClientHello 后的去向 |
 | --- | --- | --- |
