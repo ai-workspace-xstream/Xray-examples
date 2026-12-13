@@ -1,0 +1,39 @@
+{
+  "inbounds": [
+    {
+      "listen": "127.0.0.1",
+      "port": 1080,
+      "protocol": "socks",
+      "settings": {
+        "udp": true
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "vless",
+      "settings": {
+        "address": "xhttp.example.com",
+        "port": 443,
+        "id": "<UUID>",
+        "encryption": "none"
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "xhttp.example.com",
+          "alpn": [
+            "h2"
+          ],
+          "fingerprint": "chrome"
+        },
+        "xhttpSettings": {
+          "host": "xhttp.example.com",
+          "path": "/split",
+          "mode": "auto"
+        }
+      }
+    }
+  ]
+}
