@@ -1,0 +1,58 @@
+# 单节点三线路共用 TCP 443
+
+[Fluxgate v0.2.2](https://github.com/ai-workspace-xstream/fluxgate/releases/tag/v0.2.2) 根据 TLS SNI 分流，官方 [Xray-core v26.11.9](https://github.com/XTLS/Xray-core/releases/tag/v26.11.9) 负责 VLESS。两者在同一台 VPS 上独立运行，账号、密钥和配置均由本机生成。无需注册控制面或安装节点管理客户端。
+
+## 快速开始
+
+### 1. 准备域名
+
+将下列两条 **A 记录** 指向同一台 VPS 的公网 IPv4，DNS 使用仅解析模式。若有 AAAA 记录，也应指向这台机器并能从公网访问。开放 TCP 80 和 443。
+
+| 示例域名 | 用途 |
+| --- | --- |
+| xhttp.example.com | 三条线路的连接地址，也是普通 XHTTP 的 SNI |
+| enc.xhttp.example.com | 加密 XHTTP 的 SNI，安装器自动在节点名前加 enc. |
+
+使用启用 systemd 和 IPv6 协议栈的全新 Debian 或 Ubuntu VPS，支持 amd64、arm64。确保 80、443 和 8443–8446 空闲。VPS 需能访问 GitHub、软件源、Let's Encrypt 和 REALITY 目标 www.cloudflare.com:443。
+
+### 2. 独立节点
+
+将示例域名替换为自己的主域名，以 root 执行。安装器通过 Certbot 自动同意 Let's Encrypt 服务条款，以无邮箱方式申请覆盖两个域名的证书。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ai-workspace-xstream/Xray-examples/main/Fluxgate-443/install.sh | \
+  bash -s -- --operation standalone --node xhttp.example.com
+```
+
+也可在仓库根目录执行 `bash Fluxgate-443/install.sh --node xhttp.example.com`。脚本校验两个固定版本的 SHA-256，生成随机 UUID、REALITY 密钥和 VLESS Encryption 密钥，创建独立系统账号并启用开机启动。已有安装目录时停止，避免覆盖原凭据。
+
+### 3. 导入客户端
+
+```bash
+cat /opt/fluxgate443/clients.txt
+```
+
+安装完成后终端会显示三张二维码和对应链接。按行复制或扫描到支持对应协议的客户端。终端需要足够宽，避免加密线路的长二维码换行。二维码和链接均为私人凭据。三条链接共用一个 UUID，请作为私人凭据保管。建议使用与服务器同版本的官方 Xray-core 内核。旧客户端先试通用线路。
+
+| 名称 | 协议 | Fluxgate 收到 ClientHello 后的去向 |
+| --- | --- | --- |
+| 通用 | VLESS + XHTTP + TLS | 本机 8444 终止 TLS，/split 经 h2c 转到 8446 |
+| 低延迟 | VLESS + RAW + REALITY + Vision | www.cloudflare.com 透传到 8443 |
+| 加密 | VLESS Encryption + XHTTP + TLS + Vision | enc 子域名透传到 8445，Xray 终止 TLS 并处理 /split |
+
+后端均监听 127.0.0.1。三个名称便于区分配置，实际延迟取决于网络。加密线路的客户端应保留完整的 mlkem768x25519plus 参数。
+
+## 验证与维护
+
+```bash
+systemctl status fg443 xr443 certbot.timer
+journalctl -u fg443 -u xr443 -n 40 --no-pager
+curl -I http://xhttp.example.com/
+curl --http2 https://xhttp.example.com/
+```
+
+替换域名后，预期 HTTP 返回 308，HTTPS 返回 OK。再逐条切换客户端，分别通过本地 SOCKS 端口测试，例如 `curl -x socks5h://127.0.0.1:1080 https://example.com/`。首页可访问只验证了通用入口的 HTTPS。
+
+服务配置分别位于 `/opt/fluxgate443/fg443/Fluxgatefile` 和 `/opt/fluxgate443/xr443/server.json`。Certbot 续期时会短暂停止 Fluxgate 释放 80，更新证书后重启 Xray 并启动 Fluxgate。安排维护窗口执行 `certbot renew --dry-run --cert-name fg443-xhttp.example.com` 验证续期。
+
+停用时执行 `systemctl disable --now fg443 xr443`，再用 `certbot delete --cert-name fg443-xhttp.example.com` 移除本示例证书及续期配置。先备份密钥和链接，再按需清理对应的两个 unit、账号和安装目录。
