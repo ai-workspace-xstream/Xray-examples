@@ -1,6 +1,6 @@
 # 单节点三线路共用 TCP 443
 
-[Fluxgate v0.2.2](https://github.com/ai-workspace-xstream/fluxgate/releases/tag/v0.2.2) 根据 TLS SNI 分流，官方 [Xray-core v26.11.9](https://github.com/XTLS/Xray-core/releases/tag/v26.11.9) 负责 VLESS。两者在同一台 VPS 上独立运行，账号、密钥和配置均由本机生成。无需注册控制面或安装节点管理客户端。
+由我维护的前端代理 [Fluxgate v0.2.2](https://github.com/ai-workspace-xstream/fluxgate/releases/tag/v0.2.2)（基于 Cloudflare Pingora）根据 TLS SNI 分流，官方 [Xray-core v26.11.9](https://github.com/XTLS/Xray-core/releases/tag/v26.11.9) 负责 VLESS。两者在同一台 VPS 上独立运行，账号、密钥和配置均由本机生成。无需注册控制面或安装节点管理客户端。
 
 ## 快速开始
 
@@ -19,11 +19,11 @@
 将示例域名替换为自己的主域名，以 root 执行。安装器通过 Certbot 自动同意 Let's Encrypt 服务条款，以无邮箱方式申请覆盖节点域名的证书。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ai-workspace-xstream/Xray-examples/main/Fluxgate-443/install.sh | \
+curl -fsSL https://raw.githubusercontent.com/ai-workspace-xstream/Xray-examples/main/Pingora-443/install.sh | \
   bash -s -- --operation standalone --node proxy.example.com
 ```
 
-也可在仓库根目录执行 `bash Fluxgate-443/install.sh --node proxy.example.com`。脚本校验两个固定版本的 SHA-256，生成随机 UUID、REALITY 密钥和 VLESS Encryption 密钥，创建独立系统账号并启用开机启动。已有安装目录时停止，避免覆盖原凭据。
+也可在仓库根目录执行 `bash Pingora-443/install.sh --node proxy.example.com`。脚本校验两个固定版本的 SHA-256，生成随机 UUID、REALITY 密钥和 VLESS Encryption 密钥，创建独立系统账号并启用开机启动。已有安装目录时停止，避免覆盖原凭据。
 
 ### 3. 导入客户端
 
@@ -56,7 +56,7 @@ cat /opt/fluxgate443/clients.txt
 在已安装节点上以 root 执行相同安装命令，并使用原节点域名。脚本识别已有安装后会重新显示三条链接和二维码，不重新生成凭据或更改服务。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ai-workspace-xstream/Xray-examples/main/Fluxgate-443/install.sh | \
+curl -fsSL https://raw.githubusercontent.com/ai-workspace-xstream/Xray-examples/main/Pingora-443/install.sh | \
   bash -s -- --operation standalone --node proxy.example.com
 ```
 
