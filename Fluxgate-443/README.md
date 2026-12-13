@@ -73,7 +73,7 @@ while IFS= read -r link; do
 done < /opt/fluxgate443/clients.txt
 ```
 
-安装命令同时生成 `/opt/fluxgate443/encrypted-xhttp.png`。PNG 使用每模块 5 像素和 4 模块留白，本示例的加密链接通常生成 765 × 765 像素的图片，实际尺寸随链接长度变化。终端仍以字符显示通用和低延迟二维码。加密码通过 iTerm2 内联图片显示，宽度为 420 像素。若 SSH 会话没有传递 `TERM_PROGRAM`，请在原安装命令的 `bash` 前加上 `FLUXGATE_QR_INLINE=iTerm.app`。其他终端可以打开保存的 PNG 扫描。
+安装命令同时生成 `/opt/fluxgate443/encrypted-xhttp.png`。PNG 使用每模块 5 像素和 4 模块留白，本示例的加密链接通常生成 765 × 765 像素的图片，实际尺寸随链接长度变化。终端仍以字符显示通用和低延迟二维码。加密码通过 iTerm2 内联图片显示，宽度为 420 像素。SSH 会话缺少 `TERM_PROGRAM` 时，脚本默认发送 iTerm2 图片。其他终端可打开保存的 PNG 扫描，也可以在安装命令的 `bash` 前加上 `FLUXGATE_QR_INLINE=off` 关闭内联图片。
 
 上述命令使用 Bash。链接和二维码包含访问凭据，请勿公开。安装不完整或域名不匹配时脚本会停止并保留现有文件，需先排查后再继续。
 

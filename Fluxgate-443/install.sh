@@ -30,7 +30,7 @@ print_clients() {
       if printf '%s' "$link" | qrencode -t PNG -s 5 -m 4 -l L -o "$png_tmp" &&
          mv -f -- "$png_tmp" "$base/encrypted-xhttp.png"; then
         printf 'Encrypted QR PNG: %s\n' "$base/encrypted-xhttp.png"
-        if [[ -t 1 && ${FLUXGATE_QR_INLINE:-${TERM_PROGRAM:-}} == iTerm.app ]]; then
+        if [[ -t 1 && ${FLUXGATE_QR_INLINE:-${TERM_PROGRAM:-iTerm.app}} == iTerm.app ]]; then
           printf '\033]1337;File=inline=1;width=420px;preserveAspectRatio=1:'
           base64 -w 0 "$base/encrypted-xhttp.png"
           printf '\a\n'
