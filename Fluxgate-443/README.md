@@ -41,6 +41,30 @@ cat /opt/fluxgate443/clients.txt
 
 后端均监听 127.0.0.1。三个名称便于区分配置，实际延迟取决于网络。加密线路的客户端应保留完整的 mlkem768x25519plus 参数。
 
+### 重新打印客户端二维码
+
+在已安装节点上以 root 执行相同安装命令，并使用原节点域名。脚本识别已有安装后会重新显示三条链接和二维码，不重新生成凭据或更改服务。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ai-workspace-xstream/Xray-examples/main/Fluxgate-443/install.sh | \
+  bash -s -- --operation standalone --node proxy.example.com
+```
+
+也可以在安装节点上直接读取已有链接并生成二维码。
+
+```bash
+labels=("通用" "低延迟" "加密")
+index=0
+while IFS= read -r link; do
+  printf '\n%s\n' "${labels[$index]}"
+  printf '%s' "$link" | qrencode -t ANSIUTF8 -l L -m 2
+  printf '%s\n' "$link"
+  index=$((index + 1))
+done < /opt/fluxgate443/clients.txt
+```
+
+上述命令使用 Bash。链接和二维码包含访问凭据，请勿公开。安装不完整或域名不匹配时脚本会停止并保留现有文件，需先排查后再继续。
+
 ## 手动配置模板
 
 已用安装脚本部署的节点可直接使用上面的链接。手动部署时，将模板复制到仓库外，替换占位符。服务端同时加载三个入口，客户端任选一份启动。

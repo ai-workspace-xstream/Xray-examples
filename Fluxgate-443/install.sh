@@ -16,6 +16,33 @@ done
   return 2
 }
 base=/opt/fluxgate443
+print_clients() {
+  local link index=0
+  local labels=("通用" "低延迟" "加密")
+  while IFS= read -r link; do
+    printf '\n%s\n' "${labels[$index]}"
+    printf '%s' "$link" | qrencode -t ANSIUTF8 -l L -m 2
+    printf '%s\n' "$link"
+    index=$((index + 1))
+  done < "$base/clients.txt"
+}
+if [[ -e $base ]]; then
+  if [[ -f $base/clients.txt ]] && command -v qrencode >/dev/null && python3 - "$base/clients.txt" "$node" <<'PYVERIFY'
+import sys
+from urllib.parse import urlsplit
+with open(sys.argv[1]) as f:
+    links = f.read().splitlines()
+if len(links) != 3 or any(urlsplit(link).scheme != 'vless' or urlsplit(link).hostname != sys.argv[2] for link in links):
+    sys.exit(1)
+PYVERIFY
+  then
+    echo "Existing installation found. Reprinting saved client links and QR codes."
+    print_clients
+    return 0
+  fi
+  echo "Existing installation is incomplete or belongs to another node. Preserving $base." >&2
+  return 1
+fi
 enc=$node
 [[ ! -e $base && -d /run/systemd/system ]] || { echo "Requires systemd and unused $base"; return 1; }
 case $(dpkg --print-architecture) in
@@ -189,14 +216,7 @@ systemctl is-active --quiet xr443
 systemctl is-active --quiet fg443
 curl --noproxy '*' --resolve "$node:443:127.0.0.1" --max-time 8 -fsS "https://$node/"
 echo "Private client links and QR codes:"
-labels=("通用" "低延迟" "加密")
-index=0
-while IFS= read -r link; do
-  printf '\n%s\n' "${labels[$index]}"
-  printf '%s' "$link" | qrencode -t ANSIUTF8 -l L -m 2
-  printf '%s\n' "$link"
-  index=$((index + 1))
-done < "$base/clients.txt"
+print_clients
 echo "Read these links again with: cat $base/clients.txt"
 }
 install_node "$@" </dev/null
