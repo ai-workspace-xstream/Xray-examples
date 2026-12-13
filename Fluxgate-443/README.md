@@ -6,18 +6,17 @@
 
 ### 1. 准备域名
 
-将下列两条 **A 记录** 指向同一台 VPS 的公网 IPv4，DNS 使用仅解析模式。若有 AAAA 记录，也应指向这台机器并能从公网访问。开放 TCP 80 和 443。
+将节点域名的 **A 记录** 指向同一台 VPS 的公网 IPv4，DNS 使用仅解析模式。若有 AAAA 记录，也应指向这台机器并能从公网访问。开放 TCP 80 和 443。
 
 | 示例域名 | 用途 |
 | --- | --- |
 | xhttp.example.com | 三条线路的连接地址，也是普通 XHTTP 的 SNI |
-| enc.xhttp.example.com | 加密 XHTTP 的 SNI，安装器自动在节点名前加 enc. |
 
 使用启用 systemd 和 IPv6 协议栈的全新 Debian 或 Ubuntu VPS，支持 amd64、arm64。确保 80、443 和 8443–8446 空闲。VPS 需能访问 GitHub、软件源、Let's Encrypt 和 REALITY 目标 www.cloudflare.com:443。
 
 ### 2. 独立节点
 
-将示例域名替换为自己的主域名，以 root 执行。安装器通过 Certbot 自动同意 Let's Encrypt 服务条款，以无邮箱方式申请覆盖两个域名的证书。
+将示例域名替换为自己的主域名，以 root 执行。安装器通过 Certbot 自动同意 Let's Encrypt 服务条款，以无邮箱方式申请覆盖节点域名的证书。
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ai-workspace-xstream/Xray-examples/main/Fluxgate-443/install.sh | \
@@ -38,7 +37,7 @@ cat /opt/fluxgate443/clients.txt
 | --- | --- | --- |
 | 通用 | VLESS + XHTTP + TLS | 本机 8444 终止 TLS，/split 经 h2c 转到 8446 |
 | 低延迟 | VLESS + RAW + REALITY + Vision | www.cloudflare.com 透传到 8443 |
-| 加密 | VLESS Encryption + XHTTP + TLS + Vision | enc 子域名透传到 8445，Xray 终止 TLS 并处理 /split |
+| 加密 | VLESS Encryption + XHTTP + TLS + Vision | 与普通线路共用 TLS，/encrypted 经 h2c 转到 8445 |
 
 后端均监听 127.0.0.1。三个名称便于区分配置，实际延迟取决于网络。加密线路的客户端应保留完整的 mlkem768x25519plus 参数。
 

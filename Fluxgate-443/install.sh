@@ -16,7 +16,7 @@ done
   return 2
 }
 base=/opt/fluxgate443
-enc=enc.$node
+enc=$node
 [[ ! -e $base && -d /run/systemd/system ]] || { echo "Requires systemd and unused $base"; return 1; }
 case $(dpkg --print-architecture) in
  amd64) arch=amd64; zip=64
@@ -50,7 +50,7 @@ done
 certbot certonly --standalone --disable-hook-validation --pre-hook 'if systemctl is-active --quiet fg443; then systemctl stop fg443; fi' \
  --post-hook 'if test -f /etc/systemd/system/fg443.service; then systemctl start fg443; fi' \
  --deploy-hook 'if test -x /opt/fluxgate443/refresh-cert; then /opt/fluxgate443/refresh-cert && systemctl restart xr443; fi' \
- --non-interactive --agree-tos --register-unsafely-without-email --cert-name "fg443-$node" -d "$node" -d "$enc"
+ --non-interactive --agree-tos --register-unsafely-without-email --cert-name "fg443-$node" -d "$node"
 umask 077
 install -d -m755 "$base"
 install -m755 xray fluxgate "$base/"
@@ -86,14 +86,20 @@ cat >fg443/Fluxgatefile <<EOF
             server_names www.cloudflare.com
             local 127.0.0.1:8443
         }
-        sni_passthrough encrypted {
-            server_names $enc
-            local 127.0.0.1:8445
-        }
+
     }
 }
 $node {
     tls $base/fg443/fullchain.pem $base/fg443/privkey.pem
+    @encrypted path /encrypted /encrypted/*
+    handle @encrypted {
+        reverse_proxy 127.0.0.1:8445 {
+            flush_interval -1
+            transport http {
+                versions h2c 2
+            }
+        }
+    }
     @xhttp path /split /split/*
     @root path /split
     rewrite @root /split/
@@ -112,7 +118,7 @@ python3 - "$node" <<'PY'
 import json, re, secrets, subprocess, sys, uuid
 from urllib.parse import urlencode, quote
 host=sys.argv[1]
-enc='enc.'+host
+enc=host
 cover='www.cloudflare.com'
 vision='xtls-rprx-vision'
 uid=str(uuid.uuid4())
@@ -130,7 +136,7 @@ xhttp=dict(network='xhttp',xhttpSettings=dict(path='/split'))
 reality=dict(network='raw',security='reality',realitySettings=dict(target=cover+':443',serverNames=[cover],privateKey=private,shortIds=[sid]))
 cert='/opt/fluxgate443/xr443/'
 tls=dict(security='tls',tlsSettings=dict(alpn=['h2'],certificates=[dict(certificateFile=cert+'fullchain.pem',keyFile=cert+'privkey.pem')]))
-config=dict(inbounds=[inbound(8446,xhttp),inbound(8443,reality),inbound(8445,{**xhttp,**tls},decrypt)],outbounds=[dict(protocol='freedom')])
+config=dict(inbounds=[inbound(8446,xhttp),inbound(8443,reality),inbound(8445,dict(network='xhttp',xhttpSettings=dict(path='/encrypted')),decrypt)],outbounds=[dict(protocol='freedom')])
 with open('xr443/server.json','w') as f:
     json.dump(config,f,indent=2)
 def link(label,**query):
@@ -139,7 +145,7 @@ common=dict(type='xhttp',security='tls',path='/split',mode='auto',alpn='h2')
 with open('clients.txt','w') as f:
     print(link('通用',**common,host=host,sni=host,encryption='none',fp='chrome'),file=f)
     print(link('低延迟',type='tcp',security='reality',encryption='none',flow=vision,sni=cover,pbk=public,sid=sid,fp='chrome'),file=f)
-    print(link('加密',**common,host=enc,sni=enc,encryption=encrypt,flow=vision),file=f)
+    print(link('加密',**{**common,'path':'/encrypted'},host=enc,sni=enc,encryption=encrypt,flow=vision),file=f)
 PY
 chgrp fg443 fg443/Fluxgatefile
 chgrp xr443 xr443/server.json
